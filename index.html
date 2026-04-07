@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Illegal Commercial Recovery Track - Zone 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0f1a 0%, #0f1a2a 100%);
+            color: #e8f0fe;
+            overflow: hidden;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 420px 1fr 360px;
+            height: 100vh;
+            gap: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            background: linear-gradient(135deg, rgba(10, 30, 50, 0.98), rgba(5, 20, 35, 0.98));
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            padding: 1.2rem;
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .panel-header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #64ffda, #4a9eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .panel-header p {
+            font-size: 0.65rem;
+            color: #8ba3c7;
+            margin-top: 0.3rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: rgba(15, 35, 55, 0.6);
+            border-radius: 16px;
+            padding: 0.8rem;
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            transition: all 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(100, 255, 218, 0.4);
+        }
+
+        .kpi-icon {
+            font-size: 1.2rem;
+            color: #64ffda;
+            margin-bottom: 0.3rem;
+        }
+
+        .kpi-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: #8ba3c7;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #64ffda;
+            line-height: 1.2;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-box {
+            background: rgba(15, 35, 55, 0.6);
+            border-radius: 12px;
+            padding: 0.7rem;
+            border-left: 3px solid #64ffda;
+        }
+
+        .summary-label {
+            font-size: 0.6rem;
+            color: #8ba3c7;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .summary-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #64ffda;
+            margin-top: 0.2rem;
+        }
+
+        .chart-section {
+            background: rgba(15, 35, 55, 0.6);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(100, 255, 218, 0.15);
+        }
+
+        .chart-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64ffda;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #adBarChart {
+            max-height: 200px;
+            width: 100%;
+        }
+
+        /* CENTER PANEL */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            background: #0a1520;
+            position: relative;
+        }
+
+        .filter-bar {
+            background: linear-gradient(135deg, rgba(8, 25, 42, 0.95), rgba(3, 18, 30, 0.95));
+            padding: 0.8rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(15, 35, 55, 0.6);
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .filter-group label {
+            font-size: 0.7rem;
+            color: #64ffda;
+        }
+
+        .filter-group select, .filter-group input {
+            background: transparent;
+            border: none;
+            color: #e8f0fe;
+            font-size: 0.7rem;
+            padding: 0.3rem;
+            outline: none;
+        }
+
+        .filter-group select {
+            cursor: pointer;
+        }
+
+        .filter-group select option {
+            background: #0a1a2e;
+            color: #e8f0fe;
+        }
+
+        .filter-group input::placeholder {
+            color: #5a7a9a;
+        }
+
+        .apply-btn {
+            background: #64ffda;
+            color: #0a1a2e;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .apply-btn:hover {
+            background: #4a9eff;
+            transform: translateY(-1px);
+        }
+
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #mainMap {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            background: linear-gradient(135deg, rgba(10, 30, 50, 0.98), rgba(5, 20, 35, 0.98));
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            padding: 1.2rem;
+        }
+
+        .details-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .details-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64ffda;
+        }
+
+        .details-header p {
+            font-size: 0.65rem;
+            color: #8ba3c7;
+            margin-top: 0.3rem;
+        }
+
+        .property-details {
+            background: rgba(15, 35, 55, 0.6);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .detail-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #8ba3c7;
+        }
+
+        .detail-value {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #e8f0fe;
+        }
+
+        .detail-image {
+            width: 100%;
+            max-height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 10px 0;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+        }
+
+        .detail-notice {
+            display: inline-block;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #0B2B4A, #1a3f60);
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .detail-notice:hover {
+            background: linear-gradient(135deg, #1a3f60, #2a4f70);
+            transform: translateY(-1px);
+        }
+
+        .no-selection {
+            text-align: center;
+            padding: 2rem;
+            color: #8ba3c7;
+            font-size: 0.8rem;
+        }
+
+        .legend-section {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .legend-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: #64ffda;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.65rem;
+        }
+
+        .legend-color {
+            width: 22px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 26, 46, 0.95);
+            padding: 1rem 1.5rem;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            z-index: 1000;
+            border: 1px solid #64ffda;
+        }
+
+        .error-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(220, 53, 69, 0.95);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            z-index: 1000;
+            min-width: 300px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #64ffda;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <div class="panel-header">
+            <h1><i class="fas fa-chart-line"></i> Illegal Commercial Recovery Track</h1>
+            <p>Zone 4 - Housing Survey Analytics</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-layer-group"></i></div>
+                <div class="kpi-label">Total Properties</div>
+                <div class="kpi-value" id="totalProperties">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-ban"></i></div>
+                <div class="kpi-label">Total Illegal</div>
+                <div class="kpi-value" id="totalIllegal">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-building"></i></div>
+                <div class="kpi-label">Total Perm. Comm</div>
+                <div class="kpi-value" id="totalPermComm">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-bullseye"></i></div>
+                <div class="kpi-label">Target 2025 (PKR)</div>
+                <div class="kpi-value" id="target2025">0</div>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-box">
+                <div class="summary-label"><i class="fas fa-credit-card"></i> Total Payments 2025</div>
+                <div class="summary-value" id="totalPayments2025">PKR 0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label"><i class="fas fa-calendar-alt"></i> Total Payments 2024</div>
+                <div class="summary-value" id="totalPayments2024">PKR 0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label"><i class="fas fa-hourglass-half"></i> Pending Dues</div>
+                <div class="summary-value" id="pendingDuesSummary">PKR 0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label"><i class="fas fa-exchange-alt"></i> Withdrawal Cases</div>
+                <div class="summary-value" id="withdrawalCases">0</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title"><i class="fas fa-chart-bar"></i> Recovery 2025 by AD</div>
+            <canvas id="adBarChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CENTER PANEL -->
+    <div class="center-panel">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label><i class="fas fa-draw-polygon"></i> Scheme</label>
+                <select id="schemeFilter">
+                    <option value="ALL_Z4">🏢 Complete Zone 4</option>
+                    <option value="A1">A1 HOMES SOCIETY</option>
+                    <option value="AL">AIR LINE SOCIETY</option>
+                    <option value="AHT">ALHAMRA TOWN</option>
+                    <option value="ALT">ALI TOWN</option>
+                    <option value="ARC">ARCHITECT SOCIETY</option>
+                    <option value="AA">AUDIT AND ACCOUNTS HOUSING SOCIETY PHASE-I</option>
+                    <option value="AW">AWAISIA HOUSING SOCIETY</option>
+                    <option value="BOR">BOR (BOARD OF REVENUE HOUSING SOCIETY)</option>
+                    <option value="CA">CONTROL AREA-IV</option>
+                    <option value="EB">EDEN BOULEVARD</option>
+                    <option value="UET">ENGINEERING UNIVERSITY HOUSING SCHEME (UET)</option>
+                    <option value="ET">ENGINEERS TOWN SECTOR A</option>
+                    <option value="FG">FAISAL GARDEN</option>
+                    <option value="GCP">GCP HOUSING SCHEME</option>
+                    <option value="GD">GUL E DAMAN HOUSING SOCIETY</option>
+                    <option value="GM">GULSHAN E MUSTAFA SOCIETY</option>
+                    <option value="IA">IQBAL AVENUE COOPERATIVE HOUSING SOCIETY</option>
+                    <option value="JA">JOHAR AVENUE</option>
+                    <option value="LA">LAHORE AVENNUE HOUSING SCHEME</option>
+                    <option value="JT1">M.A JOHAR TOWN PHASE-I</option>
+                    <option value="JT2">M.A JOHAR TOWN PHASE-II</option>
+                    <option value="MA">MILITARY ACCOUNTS COOPERATIVE HOUSING SOCIETY</option>
+                    <option value="MT">MUHAFIZ TOWN</option>
+                    <option value="NI1">NASHEMAN IQBAL PHASE-I</option>
+                    <option value="NI2">NASHEMAN IQBAL PHASE-II</option>
+                    <option value="NWT">NAWAB TOWN</option>
+                    <option value="NT">NAZ TOWN</option>
+                    <option value="NESPAK1">NESPAK PHASE-I</option>
+                    <option value="NFC">NFC HOUSING SOCIETY PHASE-I</option>
+                    <option value="OPF">OPF HOUSING SCHEME</option>
+                    <option value="PCSIR1">PCSIR EMPLOYEES STAFF COLONY</option>
+                    <option value="PGECHS1">PAKISTAN EMPLOYEES COOPERATIVE HOUSING SOCIETY PHASE-I</option>
+                    <option value="PGECHS2">PAKISTAN EMPLOYEES COOPERATIVE HOUSING SOCIETY PHASE-II</option>
+                    <option value="PIA">PIA HOUSING SOCIETY</option>
+                    <option value="PU">PUNJAB UNIVERSITY HOUSING SOCIETY</option>
+                    <option value="REV">REVENUE EMPLOYEES COOPERATIVE HOUSING SOCIETY</option>
+                    <option value="SF">SUNFLOWER HOUSING SOCIETY</option>
+                    <option value="SP">SUNNY PARK</option>
+                    <option value="VAL">VALENCIA HOUSING SOCIETY</option>
+                    <option value="WT1">WAPDA TOWN PHASE-I</option>
+                    <option value="WT2">WAPDA TOWN PHASE-II</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-hashtag"></i> Plot</label>
+                <input type="text" id="plotFilter" placeholder="Plot number">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-layer-group"></i> Block</label>
+                <input type="text" id="blockFilter" placeholder="Block">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-user-tie"></i> AD</label>
+                <input type="text" id="adFilter" placeholder="AD name">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-user"></i> DD</label>
+                <input type="text" id="ddFilter" placeholder="DD name">
+            </div>
+            <button class="apply-btn" id="applyFilters"><i class="fas fa-search"></i> Apply</button>
+            <button class="apply-btn" id="resetFilters"><i class="fas fa-undo"></i> Reset</button>
+        </div>
+
+        <div class="map-container">
+            <div id="mainMap"></div>
+            <div id="loadingOverlay" class="loading-overlay">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Loading GeoJSON data...</span>
+            </div>
+            <div id="errorOverlay" class="error-overlay hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p style="margin-top: 10px;">Error loading data!</p>
+                <button onclick="location.reload()" style="margin-top: 10px; padding: 5px 15px; background: white; border: none; border-radius: 20px; cursor: pointer;">Retry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <div class="details-header">
+            <h3><i class="fas fa-info-circle"></i> Property Details</h3>
+            <p>Click on any property on the map to view details</p>
+        </div>
+
+        <div id="propertyDetails" class="property-details">
+            <div class="no-selection">
+                <i class="fas fa-map-marker-alt" style="font-size: 2rem; opacity: 0.5;"></i>
+                <p style="margin-top: 10px;">Select a property from the map</p>
+            </div>
+        </div>
+
+        <div class="legend-section">
+            <div class="legend-title"><i class="fas fa-palette"></i> Payment Status Legend</div>
+            <div class="legend-item"><div class="legend-color" style="background:#33ff00;"></div><span>Full Payment</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#ffa500;"></div><span>Partial Payment</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#ff0000;"></div><span>Not Paid / Notice Issued</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#ffff00;"></div><span>Litigation / Withdrawal</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#375ed2;"></div><span>Perm. Commercial</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#808080; opacity:0.6;"></div><span>No Status (Grey)</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let map;
+    let geoJsonData = null;
+    let currentLayer = null;
+    let allFeatures = [];
+    let barChart;
+
+    // Helper functions with CORRECT field names
+    function toNumber(val) {
+        if (!val && val !== 0) return 0;
+        const num = parseFloat(String(val).replace(/,/g, ''));
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatPKR(num) {
+        return 'PKR ' + num.toLocaleString();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Color mapping based on payment status (using PT_STATUS_ field)
+    function getStatusColor(status) {
+        if (!status || status === '' || status === 'null' || status === 'NULL') {
+            return '#808080';
+        }
+        switch (status) {
+            case 'FULL PAYMENT': return '#33ff00';
+            case 'PARTIAL PAYMENT': return '#ffa500';
+            case 'NOT PAID/ NOTICE ISSUED': return '#ff0000';
+            case 'VACANT':
+            case 'ABANDONED':
+            case 'RESIDENTIAL/USE RESTORED':
+            case 'LITIGATION':
+            case 'WITHDRAWAL REQUEST':
+            case 'REVISION REQUEST':
+                return '#ffff00';
+            case 'PERM COMMERCIAL':
+            case 'FALLS ON LIST A':
+                return '#375ed2';
+            default: return '#808080';
+        }
+    }
+
+    function getStatusOpacity(status) {
+        if (!status || status === '' || status === 'null' || status === 'NULL') {
+            return 0.5;
+        }
+        return 0.85;
+    }
+
+    // Initialize map
+    function initMap() {
+        map = L.map('mainMap').setView([31.5204, 74.3587], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 20
+        }).addTo(map);
+    }
+
+    // Show property details in right panel using CORRECT field names
+    function showPropertyDetails(property) {
+        const detailsDiv = document.getElementById('propertyDetails');
+        
+        // Using the exact field names from your JSON
+        const scheme = property.Scheme_Z4 || 'Unknown Scheme';
+        const plotNo = property.Plot_Z4 || 'N/A';
+        const block = property.Block_Z4 || 'N/A';
+        const phase = property.PHASE_Z4 || 'N/A';
+        const owcno = property.OWCNO || 'N/A';
+        const dateIssue = property.DATE_ISSUE || 'N/A';
+        const total = toNumber(property.Total_Z4);
+        const paid24 = toNumber(property['2024_PAID_']);
+        const paid25 = toNumber(property['2025_PAID_']);
+        const pending = toNumber(property.Pending_Z4) || (total - (paid24 + paid25));
+        const status = property.PT_STATUS_ || 'No Status';
+        const ad = property.AD_Z4 || 'N/A';
+        const dd = property.DD_Z4 || 'N/A';
+        const category = property.Category_Z || 'N/A';
+        const remarks = property.REMARKS_Z4 || 'No remarks';
+        
+        const sitePics = property.SITE_PICS || '';
+        const noticeLink = property.NOTICELINK || '';
+        const hasImage = sitePics && sitePics !== '' && sitePics !== 'null' && sitePics !== 'NULL';
+        const hasNotice = noticeLink && noticeLink !== '' && noticeLink !== 'null' && noticeLink !== 'NULL';
+        
+        let statusColor = '';
+        if (status === 'FULL PAYMENT') statusColor = '#33ff00';
+        else if (status === 'PARTIAL PAYMENT') statusColor = '#ffa500';
+        else if (status === 'NOT PAID/ NOTICE ISSUED') statusColor = '#ff0000';
+        else statusColor = '#ffff00';
+        
+        let imageHtml = '';
+        if (hasImage) {
+            imageHtml = `<img src="${escapeHtml(sitePics)}" class="detail-image" onerror="this.style.display='none'" alt="Site Image">`;
+        }
+        
+        let noticeHtml = '';
+        if (hasNotice) {
+            noticeHtml = `<a href="${escapeHtml(noticeLink)}" target="_blank" class="detail-notice"><i class="fas fa-external-link-alt"></i> View Official Notice</a>`;
+        }
+        
+        detailsDiv.innerHTML = `
+            <div class="detail-row">
+                <span class="detail-label">Scheme:</span>
+                <span class="detail-value"><strong>${escapeHtml(scheme)}</strong></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Plot Number:</span>
+                <span class="detail-value">${escapeHtml(plotNo)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Block / Phase:</span>
+                <span class="detail-value">${escapeHtml(block)} / ${escapeHtml(phase)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">OWCNO:</span>
+                <span class="detail-value">${escapeHtml(owcno)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Date Issued:</span>
+                <span class="detail-value">${escapeHtml(dateIssue)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Amount:</span>
+                <span class="detail-value">PKR ${total.toLocaleString()}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Paid 2024:</span>
+                <span class="detail-value">PKR ${paid24.toLocaleString()}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Paid 2025:</span>
+                <span class="detail-value">PKR ${paid25.toLocaleString()}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Pending Dues:</span>
+                <span class="detail-value">PKR ${pending.toLocaleString()}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value"><span style="background: ${statusColor}20; color: ${statusColor}; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem;">${escapeHtml(status)}</span></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">AD / DD:</span>
+                <span class="detail-value">${escapeHtml(ad)} / ${escapeHtml(dd)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Category:</span>
+                <span class="detail-value">${escapeHtml(category)}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Remarks:</span>
+                <span class="detail-value">${escapeHtml(remarks)}</span>
+            </div>
+            ${imageHtml}
+            ${noticeHtml}
+        `;
+    }
+
+    // Load data
+    async function loadData() {
+        const loadingEl = document.getElementById('loadingOverlay');
+        const errorEl = document.getElementById('errorOverlay');
+        loadingEl.classList.remove('hidden');
+        errorEl.classList.add('hidden');
+        
+        // Try different file names
+        const fileNames = ['ZONE4_NEW.json', 'ZONE4.json', 'zone4_new.json', 'zone4.json', 'data.json'];
+        
+        let data = null;
+        
+        for (const fileName of fileNames) {
+            try {
+                console.log(`Trying: ${fileName}`);
+                const response = await fetch(fileName);
+                if (response.ok) {
+                    data = await response.json();
+                    console.log(`Loaded: ${fileName}`);
+                    break;
+                }
+            } catch (err) {
+                console.log(`Failed: ${fileName}`);
+            }
+        }
+        
+        if (data && data.features) {
+            geoJsonData = data;
+            allFeatures = data.features || [];
+            console.log(`Loaded ${allFeatures.length} features`);
+            
+            updateStatistics(allFeatures);
+            updateBarChart(allFeatures);
+            displayFeaturesOnMap(allFeatures);
+            loadingEl.classList.add('hidden');
+        } else {
+            loadingEl.classList.add('hidden');
+            errorEl.classList.remove('hidden');
+        }
+    }
+
+    // Update statistics using CORRECT field names
+    function updateStatistics(features) {
+        const total = features.length;
+        const illegal = features.filter(f => {
+            const cat = String(f.properties?.Category_Z || '').toUpperCase();
+            return cat === 'ILLEGAL';
+        }).length;
+        
+        const permComm = features.filter(f => {
+            const status = f.properties?.PT_STATUS_ || '';
+            return status === 'PERM COMMERCIAL';
+        }).length;
+        
+        const target2025 = features.reduce((s, f) => s + toNumber(f.properties?.Total_Z4), 0);
+        const payments2025 = features.reduce((s, f) => s + toNumber(f.properties?.['2025_PAID_']), 0);
+        const payments2024 = features.reduce((s, f) => s + toNumber(f.properties?.['2024_PAID_']), 0);
+        const totalDues = features.reduce((s, f) => s + toNumber(f.properties?.Total_Z4), 0);
+        const pending = totalDues - (payments2024 + payments2025);
+        
+        const withdrawalStatuses = ['ABANDONED', 'RESIDENTIAL/USE RESTORED', 'VACANT', 'WITHDRAWAL REQUEST'];
+        const withdrawalCases = features.filter(f => {
+            const status = f.properties?.PT_STATUS_ || '';
+            return withdrawalStatuses.includes(status);
+        }).length;
+        
+        document.getElementById('totalProperties').innerText = total.toLocaleString();
+        document.getElementById('totalIllegal').innerText = illegal.toLocaleString();
+        document.getElementById('totalPermComm').innerText = permComm.toLocaleString();
+        document.getElementById('target2025').innerHTML = formatPKR(target2025);
+        document.getElementById('totalPayments2025').innerHTML = formatPKR(payments2025);
+        document.getElementById('totalPayments2024').innerHTML = formatPKR(payments2024);
+        document.getElementById('pendingDuesSummary').innerHTML = formatPKR(pending);
+        document.getElementById('withdrawalCases').innerText = withdrawalCases.toLocaleString();
+    }
+
+    // Update bar chart using CORRECT field names
+    function updateBarChart(features) {
+        const adMap = new Map();
+        
+        features.forEach(f => {
+            const ad = f.properties?.AD_Z4 || 'Unknown';
+            const paid2025 = toNumber(f.properties?.['2025_PAID_']);
+            adMap.set(ad, (adMap.get(ad) || 0) + paid2025);
+        });
+        
+        const sortedADs = Array.from(adMap.entries())
+            .filter(([_, value]) => value > 0)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8);
+        
+        const labels = sortedADs.map(item => item[0].length > 12 ? item[0].substring(0, 10) + '...' : item[0]);
+        const values = sortedADs.map(item => item[1]);
+        
+        const canvas = document.getElementById('adBarChart');
+        if (!canvas) return;
+        
+        if (barChart) barChart.destroy();
+        
+        barChart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Recovery 2025 (PKR)',
+                    data: values,
+                    backgroundColor: '#64ffda',
+                    borderRadius: 6,
+                    barPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: (value) => value >= 1000000 ? (value/1000000).toFixed(1) + 'M' : value.toLocaleString(), color: '#8ba3c7', font: { size: 9 } } },
+                    x: { ticks: { color: '#8ba3c7', font: { size: 9 }, rotation: 25 } }
+                }
+            }
+        });
+    }
+
+    // Display features on map
+    function displayFeaturesOnMap(features) {
+        if (currentLayer) {
+            map.removeLayer(currentLayer);
+        }
+        
+        const featureCollection = {
+            type: 'FeatureCollection',
+            features: features
+        };
+        
+        currentLayer = L.geoJSON(featureCollection, {
+            style: function(feature) {
+                const status = feature.properties?.PT_STATUS_ || '';
+                const isNoStatus = (!status || status === '' || status === 'null' || status === 'NULL');
+                
+                if (isNoStatus) {
+                    return { fillColor: '#808080', color: 'transparent', weight: 0, fillOpacity: 0.5 };
+                }
+                return { fillColor: getStatusColor(status), color: 'rgba(255, 255, 255, 0.2)', weight: 0.5, fillOpacity: 0.85 };
+            },
+            onEachFeature: function(feature, layer) {
+                const props = feature.properties || {};
+                
+                layer.on('click', function() {
+                    showPropertyDetails(props);
+                    
+                    // Highlight selected feature
+                    layer.setStyle({
+                        color: '#64ffda',
+                        weight: 2,
+                        fillOpacity: 0.9
+                    });
+                    
+                    // Reset other features' styles
+                    currentLayer.eachLayer(function(l) {
+                        if (l !== layer) {
+                            const status = l.feature.properties?.PT_STATUS_ || '';
+                            const isNoStatus = (!status || status === '' || status === 'null' || status === 'NULL');
+                            if (isNoStatus) {
+                                l.setStyle({ fillColor: '#808080', color: 'transparent', weight: 0, fillOpacity: 0.5 });
+                            } else {
+                                l.setStyle({ fillColor: getStatusColor(status), color: 'rgba(255, 255, 255, 0.2)', weight: 0.5, fillOpacity: 0.85 });
+                            }
+                        }
+                    });
+                });
+                
+                layer.bindTooltip(
+                    `<strong>${props.Scheme_Z4 || 'Unknown'}</strong><br>Plot ${props.Plot_Z4 || 'N/A'} | Block ${props.Block_Z4 || 'N/A'}`,
+                    { sticky: true }
+                );
+            }
+        }).addTo(map);
+        
+        if (currentLayer.getBounds().isValid()) {
+            map.fitBounds(currentLayer.getBounds(), { padding: [30, 30] });
+        }
+    }
+
+    // Apply filters
+    function applyFilters() {
+        const schemeVal = document.getElementById('schemeFilter').value;
+        const plotVal = document.getElementById('plotFilter').value.trim().toLowerCase();
+        const blockVal = document.getElementById('blockFilter').value.trim().toLowerCase();
+        const adVal = document.getElementById('adFilter').value.trim().toLowerCase();
+        const ddVal = document.getElementById('ddFilter').value.trim().toLowerCase();
+        
+        let filtered = [...allFeatures];
+        
+        // Filter by scheme using SCH_ABV_Z4
+        if (schemeVal && schemeVal !== 'ALL_Z4') {
+            filtered = filtered.filter(f => {
+                const schAbv = f.properties?.SCH_ABV_Z4 || '';
+                return schAbv === schemeVal;
+            });
+        }
+        
+        if (plotVal) {
+            filtered = filtered.filter(f => {
+                const plot = String(f.properties?.Plot_Z4 || '').toLowerCase();
+                return plot.includes(plotVal);
+            });
+        }
+        
+        if (blockVal) {
+            filtered = filtered.filter(f => {
+                const block = String(f.properties?.Block_Z4 || '').toLowerCase();
+                return block.includes(blockVal);
+            });
+        }
+        
+        if (adVal) {
+            filtered = filtered.filter(f => {
+                const ad = String(f.properties?.AD_Z4 || '').toLowerCase();
+                return ad.includes(adVal);
+            });
+        }
+        
+        if (ddVal) {
+            filtered = filtered.filter(f => {
+                const dd = String(f.properties?.DD_Z4 || '').toLowerCase();
+                return dd.includes(ddVal);
+            });
+        }
+        
+        updateStatistics(filtered);
+        updateBarChart(filtered);
+        displayFeaturesOnMap(filtered);
+        
+        // Clear details panel
+        document.getElementById('propertyDetails').innerHTML = `
+            <div class="no-selection">
+                <i class="fas fa-map-marker-alt" style="font-size: 2rem; opacity: 0.5;"></i>
+                <p style="margin-top: 10px;">Select a property from the map</p>
+            </div>
+        `;
+    }
+
+    function resetFilters() {
+        document.getElementById('schemeFilter').value = 'ALL_Z4';
+        document.getElementById('plotFilter').value = '';
+        document.getElementById('blockFilter').value = '';
+        document.getElementById('adFilter').value = '';
+        document.getElementById('ddFilter').value = '';
+        
+        updateStatistics(allFeatures);
+        updateBarChart(allFeatures);
+        displayFeaturesOnMap(allFeatures);
+        
+        document.getElementById('propertyDetails').innerHTML = `
+            <div class="no-selection">
+                <i class="fas fa-map-marker-alt" style="font-size: 2rem; opacity: 0.5;"></i>
+                <p style="margin-top: 10px;">Select a property from the map</p>
+            </div>
+        `;
+    }
+
+    // Event listeners
+    document.getElementById('applyFilters').addEventListener('click', applyFilters);
+    document.getElementById('resetFilters').addEventListener('click', resetFilters);
+    
+    const inputs = ['plotFilter', 'blockFilter', 'adFilter', 'ddFilter'];
+    inputs.forEach(id => {
+        document.getElementById(id).addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') applyFilters();
+        });
+    });
+
+    // Initialize
+    initMap();
+    loadData();
+</script>
+</body>
+</html>
